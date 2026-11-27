@@ -11,7 +11,7 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     steps:
-      - name: Verify PR title is '<type>(<scope>): <summary>', at most 72 characters
+      - name: "Verify PR title is '<type>(<scope>): <summary>', at most 72 characters"
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
