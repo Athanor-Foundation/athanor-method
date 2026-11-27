@@ -1,0 +1,51 @@
+# Branch naming enforcement — scaffolded by Athanor setup-github-repo.
+# Required from day one (`branch naming / check` is already in the initial
+# init-rulesets.mjs call) — this isn't waiting on app-specific CI.
+name: branch naming
+
+on:
+  pull_request:
+    branches: [dev, uat, prod]
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify head branch is <type>/[<issue>-]<slug> (Core Rule #15)
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          # A promotion or sync-back PR's head IS a long-lived branch
+          # (dev -> prod, prod -> dev) — exempt, nothing to prefix-check.
+          # Only exempt when the head branch is from THIS repo, not a fork —
+          # otherwise a fork could name its branch "prod" to skip the check.
+          if [[ "${SAME_REPO}" == "true" ]]; then
+            case "${HEAD_REF}" in
+              dev|uat|prod)
+                echo "Head branch '${HEAD_REF}' is a long-lived branch — exempt."
+                exit 0
+                ;;
+            esac
+          fi
+          # Dependabot always uses dependabot/<ecosystem>/... GitHub does not
+          # let dependabot.yml change that prefix. Exempt so required checks
+          # do not fail on otherwise valid dependency PRs.
+          if [[ "${HEAD_REF}" == dependabot/* ]]; then
+            echo "Head branch '${HEAD_REF}' is Dependabot — exempt."
+            exit 0
+          fi
+          branch_re='^((feat|fix)/[0-9]+-|(chore|docs|refactor|test|perf|security)/([0-9]+-)?)[a-z0-9]+(-[a-z0-9]+)*$'
+          if [[ ! "${HEAD_REF}" =~ ${branch_re} ]]; then
+            echo "::error::Branch '${HEAD_REF}' must be feat/<issue>-<slug> or fix/<issue>-<slug> (chore/ docs/ refactor/ test/ perf/ security/ take an optional <issue>-), with a lowercase slug — see Core Rule #15."
+            exit 1
+          fi
+          # Backstop for a human-created branch (or anything else that slips
+          # past generation-time truncation) — same 72-char limit already
+          # used for commit summaries (commit-pr-message-format.md).
+          if [[ ${#HEAD_REF} -gt 72 ]]; then
+            echo "::error::Branch '${HEAD_REF}' is ${#HEAD_REF} characters — branch names must stay at or under 72 characters."
+            exit 1
+          fi
+          echo "Branch '${HEAD_REF}' OK."

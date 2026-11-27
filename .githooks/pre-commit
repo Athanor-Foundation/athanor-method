@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Pre-commit secret scan, installed by Athanor init-repo-structure.sh (feature #297).
+# Blocks the commit when gitleaks finds a secret in the staged changes; --redact keeps the secret out of the output.
+# gitleaks missing: warn and let the commit through (the CI scan still runs).
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Athanor: gitleaks is not installed, so the staged changes were NOT scanned for secrets. Install it: brew install gitleaks (other systems: https://github.com/gitleaks/gitleaks#installing)." >&2
+  exit 0
+fi
+exec gitleaks protect --staged --redact

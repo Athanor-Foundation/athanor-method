@@ -1,0 +1,27 @@
+# PR title check — scaffolded by Athanor setup-github-repo.
+# Rule: resources/templates/github/commit-pr-message-format.md
+name: pr title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PR title is '<type>(<scope>): <summary>', at most 72 characters
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ${#TITLE} -gt 72 ]]; then
+            echo "::error::PR title is ${#TITLE} characters — the limit is 72."
+            exit 1
+          fi
+          title_re='^(feat|fix|refactor|test|docs|chore|perf|security)(\([a-z0-9._/-]+\))?!?: [^ ].*[^.]$'
+          if [[ ! "${TITLE}" =~ ${title_re} ]]; then
+            echo "::error::PR title '${TITLE}' must be '<type>(<scope>): <summary>' (feat, fix, refactor, test, docs, chore, perf, security; no period at the end)."
+            exit 1
+          fi
+          echo "PR title OK."

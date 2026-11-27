@@ -1,0 +1,38 @@
+# Gitleaks secret scanning — scaffolded by Athanor setup-github-repo.
+# Check name is "gitleaks / scan" (job name `scan` under workflow `gitleaks`).
+#
+# This runs the open-source gitleaks CLI, not gitleaks/gitleaks-action.
+# The Action is a separate licensed product: org-owned repos fail it unless
+# GITLEAKS_LICENSE is set on the workflow, even when a license exists at
+# the GitHub org. A GitHub Advanced Security seat is also not that license.
+#
+# Trigger branches are derived from LONG_LIVED_BRANCHES (see above), never
+# hand-edited — re-running with a new branch list must actually update this.
+name: gitleaks
+
+on:
+  push:
+    branches: [dev, uat, prod]
+  pull_request:
+    branches: [dev, uat, prod]
+
+jobs:
+  scan:
+    name: scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks CLI
+        env:
+          # Pin a released CLI binary. Bump deliberately, same as Impeccable.
+          GITLEAKS_VERSION: "8.30.0"
+        run: |
+          set -euo pipefail
+          curl -sSfL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan repository for secrets
+        run: gitleaks detect --source . --verbose --redact --exit-code 1

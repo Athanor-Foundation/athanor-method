@@ -1,0 +1,25 @@
+# Dependabot — scaffolded by Athanor setup-github-repo.
+# github-actions is always safe to enable immediately. Add the primary
+# language's ecosystem (npm, pip, docker, bundler, etc.) once
+# .athanor/context/engineering/tech-stack-repo-strategy.md is Approved.
+#
+# Branch names stay `dependabot/<ecosystem>/...` (GitHub does not let us
+# change that prefix). branch-naming.yml exempts those heads so the
+# required `branch naming / check` does not fail. commit-message.prefix
+# makes the PR *title* a conventional `chore(deps):` line.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+  # - package-ecosystem: "npm"        # example — replace with the actual stack
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"

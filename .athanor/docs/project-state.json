@@ -1,0 +1,9 @@
+{
+  "phase": "discovery",
+  "in_progress": null,
+  "next_step": "Run start-engagement to classify this repo and begin discovery.",
+  "next_skill": "start-engagement",
+  "updated_at": "2026-11-27T23:07:03Z",
+  "updated_by": "init-repo-structure.sh",
+  "scaffold_version": "1.65.1"
+}

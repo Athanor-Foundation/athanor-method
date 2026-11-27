@@ -1,0 +1,26 @@
+# Fails a push to dev that changes the team gate config unless the pusher is a repo admin.
+# Copy to .github/workflows/gate-config-guard.yml (the configure-gates skill does this).
+# If the permission lookup returns 403 with the default token, give the workflow a token that
+# may read collaborator permissions, as a repository secret named GATE_GUARD_TOKEN.
+name: gate config guard
+on:
+  push:
+    branches: [dev]
+    paths: ['.athanor/config/config.json']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only a repo admin may change the gate config
+        env:
+          GH_TOKEN: ${{ secrets.GATE_GUARD_TOKEN || github.token }}
+          PUSHER: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+        run: |
+          perm=$(gh api "repos/${REPO}/collaborators/${PUSHER}/permission" --jq .permission)
+          if [ "${perm}" != "admin" ]; then
+            echo "::error::${PUSHER} changed .athanor/config/config.json but is not a repo admin. Athanor ignores that change. Ask a repo admin to run the configure-gates skill."
+            exit 1
+          fi

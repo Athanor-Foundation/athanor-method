@@ -1,0 +1,4 @@
+# Athanor scratch (keep the folder via .athanor/temp/.gitkeep)
+!/.athanor/temp/
+/.athanor/temp/*
+!/.athanor/temp/.gitkeep
